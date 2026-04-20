@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step Profile Generator</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;font-style:italic;}
+
+body{
+height:100vh;
+display:flex;
+color:#fff;
+overflow:hidden;
+background:#020617;
+}
+
+/* 🌌 CANVAS */
+canvas{
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+z-index:0;
+}
+
+/* layout */
+.left,.right{
+width:50%;
+display:flex;
+justify-content:center;
+align-items:center;
+z-index:1;
+}
+
+.form-box{
+width:100%;max-width:420px;
+background:rgba(255,255,255,0.08);
+padding:20px;border-radius:15px;
+backdrop-filter:blur(15px);
+box-shadow:0 0 30px rgba(0,0,0,0.6);
+}
+
+/* steps */
+.step{display:none;}
+.step.active{display:block;}
+
+.progress{
+display:flex;margin-bottom:15px;
+}
+.progress div{
+flex:1;height:4px;background:#444;margin:2px;
+}
+.progress .active{background:#22c55e;}
+
+.input-group{position:relative;margin:10px 0;}
+.input-group i{position:absolute;left:10px;top:12px;color:#38bdf8;}
+
+input,select{
+width:100%;
+padding:10px 10px 10px 35px;
+border:none;border-radius:8px;
+background:rgba(255,255,255,0.1);
+color:#fff;
+}
+
+.error-border{box-shadow:0 0 10px red;}
+.success-border{box-shadow:0 0 10px #22c55e;}
+
+button{
+padding:10px 15px;
+border:none;border-radius:8px;
+margin-top:10px;
+cursor:pointer;
+background:linear-gradient(45deg,#38bdf8,#22c55e);
+}
+
+.nav-btns{
+display:flex;
+justify-content:space-between;
+}
+
+/* right */
+.right{
+background:url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f") no-repeat center/cover;
+position:relative;
+}
+.right::after{
+content:"";
+position:absolute;
+inset:0;
+background:rgba(0,0,0,0.5);
+}
+
+.card{
+position:absolute;
+bottom:20px;left:20px;right:20px;
+background:rgba(0,0,0,0.6);
+padding:20px;border-radius:12px;
+display:none;
+}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.box{background:rgba(255,255,255,0.1);padding:8px;border-radius:6px;}
+
+/* 🎉 COMPLETION SCREEN */
+.complete-screen{
+position:fixed;
+inset:0;
+background:radial-gradient(circle,#020617,#000);
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:10;
+opacity:0;
+pointer-events:none;
+transition:0.5s;
+}
+
+.complete-screen.active{
+opacity:1;
+pointer-events:auto;
+}
+
+.complete-text{
+font-size:40px;
+font-weight:bold;
+color:#22c55e;
+animation:pop 0.8s ease;
+}
+
+@keyframes pop{
+0%{transform:scale(0);opacity:0;}
+100%{transform:scale(1);opacity:1;}
+}
+
+/* floating particles */
+.particle{
+position:absolute;
+width:6px;height:6px;
+background:#22c55e;
+border-radius:50%;
+animation:float 3s linear infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(0);opacity:1;}
+100%{transform:translateY(-200px);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="galaxy"></canvas>
+
+<!-- 🎉 COMPLETE SCREEN -->
+<div class="complete-screen" id="completeScreen">
+<div class="complete-text">🎉 Test Completed</div>
+</div>
+
+<div class="left">
+<div class="form-box">
+
+<div class="progress">
+<div class="bar active"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+</div>
+
+<form id="form">
+
+<!-- STEP 1 -->
+<div class="step active">
+<h3>👤 Personal Info</h3>
+
+<div class="input-group">
+<i class="fa fa-user"></i>
+<input type="text" id="name" placeholder="Full Name" required>
+</div>
+
+<div class="input-group">
+<i class="fa fa-envelope"></i>
+<input type="text" id="email" placeholder="Email" required>
+</div>
+
+<div class="input-group">
+<i class="fa fa-lock"></i>
+<input type="password" id="password" placeholder="Password">
+</div>
+
+<div class="input-group">
+<i class="fa fa-lock"></i>
+<input type="password" id="confirmPassword" placeholder="Confirm Password">
+</div>
+
+<div class="nav-btns">
+<span></span>
+<button type="button" onclick="nextStep()">Next</button>
+</div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step">
+<h3>🎓 Academic</h3>
+
+<select id="dept">
+<option value="">Department</option>
+<option>Computer Science</option>
+<option>Mechanical</option>
+<option>Civil</option>
+<option>Electronics</option>
+</select>
+
+<select id="year">
+<option value="">Year</option>
+<option>1st</option>
+<option>2nd</option>
+<option>3rd</option>
+<option>4th</option>
+</select>
+
+<div class="nav-btns">
+<button type="button" onclick="prevStep()">Back</button>
+<button type="button" onclick="nextStep()">Next</button>
+</div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step">
+<h3>🎨 Preferences</h3>
+
+<select id="color">
+<option value="">Color</option>
+<option>Blue</option>
+<option>Red</option>
+<option>Green</option>
+<option>Purple</option>
+</select>
+
+<select id="skills">
+<option value="">Skill</option>
+<option>HTML</option>
+<option>CSS</option>
+<option>JS</option>
+<option>Python</option>
+</select>
+
+<div class="nav-btns">
+<button type="button" onclick="prevStep()">Back</button>
+<button type="button" onclick="nextStep()">Next</button>
+</div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step">
+<h3>🧠 Math Quiz</h3>
+
+<input id="quizQ" disabled>
+<input id="quizA" placeholder="Answer">
+
+<div class="nav-btns">
+<button type="button" onclick="prevStep()">Back</button>
+<button type="submit">Submit</button>
+</div>
+</div>
+
+</form>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="card">
+<h3 id="outName"></h3>
+<div class="grid">
+<div class="box" id="outEmail"></div>
+<div class="box" id="outDept"></div>
+<div class="box" id="outYear"></div>
+<div class="box" id="outColor"></div>
+<div class="box" id="outSkills"></div>
+</div>
+</div>
+</div>
+
+<script>
+/* 🌌 galaxy */
+const canvas=document.getElementById("galaxy");
+const ctx=canvas.getContext("2d");
+let w=canvas.width=innerWidth;
+let h=canvas.height=innerHeight;
+
+let stars=[];
+for(let i=0;i<150;i++){
+stars.push({x:Math.random()*w,y:Math.random()*h});
+}
+
+function animate(){
+ctx.fillStyle="rgba(0,0,0,0.3)";
+ctx.fillRect(0,0,w,h);
+stars.forEach(s=>{
+ctx.fillStyle="white";
+ctx.fillRect(s.x,s.y,2,2);
+});
+requestAnimationFrame(animate);
+}
+animate();
+
+/* steps */
+let current=0;
+const steps=document.querySelectorAll(".step");
+const bars=document.querySelectorAll(".bar");
+
+function showStep(){
+steps.forEach((s,i)=>s.classList.toggle("active",i===current));
+bars.forEach((b,i)=>b.classList.toggle("active",i<=current));
+}
+function nextStep(){if(current<steps.length-1)current++;showStep();}
+function prevStep(){if(current>0)current--;showStep();}
+
+/* quiz */
+let n1=Math.floor(Math.random()*10);
+let n2=Math.floor(Math.random()*10);
+quizQ.value=n1+" + "+n2;
+let ans=n1+n2;
+
+/* submit */
+form.addEventListener("submit",(e)=>{
+e.preventDefault();
+
+if(parseInt(quizA.value)!==ans){
+alert("Wrong answer");return;
+}
+
+/* 🎉 show animation */
+const screen=document.getElementById("completeScreen");
+screen.classList.add("active");
+
+/* particles */
+for(let i=0;i<40;i++){
+let p=document.createElement("div");
+p.className="particle";
+p.style.left=Math.random()*100+"%";
+p.style.top="80%";
+screen.appendChild(p);
+}
+
+/* show result after delay */
+setTimeout(()=>{
+screen.classList.remove("active");
+
+outName.innerText=name.value;
+outEmail.innerText=email.value;
+outDept.innerText=dept.value;
+outYear.innerText=year.value;
+outColor.innerText=color.value;
+outSkills.innerText=skills.value;
+
+card.style.display="block";
+},2500);
+
+});
+</script>
+
+</body>
+</html>
